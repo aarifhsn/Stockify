@@ -6,6 +6,10 @@ import type { DefineComponent } from 'vue';
 import { createApp, h } from 'vue';
 import { initializeTheme } from './composables/useAppearance';
 
+// ✅ Base URL and credentials
+// axios.defaults.baseURL = 'http://127.0.0.1:8000'; // API base URL
+// axios.defaults.withCredentials = true; // Allow cookies
+
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
 createInertiaApp({

@@ -1,47 +1,38 @@
 <script setup lang="ts">
 import AppLayout from '@/layouts/AppLayout.vue';
-import { dashboard } from '@/routes';
-import { type BreadcrumbItem } from '@/types';
-import { Head } from '@inertiajs/vue3';
-import PlaceholderPattern from '../components/PlaceholderPattern.vue';
+import axios from 'axios';
+import { onMounted, ref } from 'vue';
 
-const breadcrumbs: BreadcrumbItem[] = [
-    {
-        title: 'Dashboard',
-        href: dashboard().url,
-    },
-];
+const user = ref<{ name: string } | null>(null);
+const appName = ref('');
+
+// Fetch current user and app info
+const fetchUserInfo = async () => {
+    try {
+        const { data } = await axios.get('/api/user');
+        user.value = data.user;
+        appName.value = data.appName;
+    } catch (err) {
+        console.error('Error fetching user info:', err);
+    }
+};
+
+onMounted(fetchUserInfo);
+
+const logout = async () => {
+    await axios.post('/logout');
+    window.location.href = '/login';
+};
 </script>
 
 <template>
-    <Head title="Dashboard" />
+    <AppLayout>
+        <Head title="Dashboard" />
+        <h1 class="mb-8 text-3xl font-semibold text-gray-800">
+            Welcome, {{ user?.name }}
+        </h1>
 
-    <AppLayout :breadcrumbs="breadcrumbs">
-        <div
-            class="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4"
-        >
-            <div class="grid auto-rows-min gap-4 md:grid-cols-3">
-                <div
-                    class="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border"
-                >
-                    <PlaceholderPattern />
-                </div>
-                <div
-                    class="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border"
-                >
-                    <PlaceholderPattern />
-                </div>
-                <div
-                    class="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border"
-                >
-                    <PlaceholderPattern />
-                </div>
-            </div>
-            <div
-                class="relative min-h-[100vh] flex-1 rounded-xl border border-sidebar-border/70 md:min-h-min dark:border-sidebar-border"
-            >
-                <PlaceholderPattern />
-            </div>
-        </div>
+        <!-- Stats, Chart, and Bottom Sections (same as your HTML) -->
+        <!-- Paste the body design content here exactly as before -->
     </AppLayout>
 </template>
